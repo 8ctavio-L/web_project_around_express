@@ -1,6 +1,12 @@
 import type { Request, Response } from "express";
 import Card from "../models/card.js";
 
+
+type CardDocument = InstanceType<typeof Card>
+
+
+
+
 //GET
 export const getCards = async (req:Request, res:Response) =>{
   const cards = await Card.find({});
@@ -27,21 +33,27 @@ export const createCard = async (req:Request, res:Response) =>{
     owner: req.user?._id
   });
 
-  res.status(201).send(card);
+  res.status(201).send({ ...card.toObject(), isLiked: false });
 };
 
 //DELETE
 
-export const deleteCard = async (req: Request, res: Response) =>{
+export const deleteCard = async (req: Request, res: Response) => {
   const card = await Card.findByIdAndDelete(req.params.id);
 
-  if(!card){
-    throw Object.assign(new Error("Tarjeta no encontrada"), {statusCode:404})
+  if (!card) {
+    throw Object.assign(new Error("Tarjeta no encontrada"), {
+      statusCode: 404,
+    });
   }
 
-  res.send(card)
+  const userId = req.user?._id;
 
-}
+  res.send({
+    ...card.toObject(),
+    isLiked: card.likes.some((id) => id.toString() === userId),
+  });
+};
 
 // PUT Like
 
