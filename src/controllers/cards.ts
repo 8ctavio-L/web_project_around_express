@@ -2,11 +2,6 @@ import type { Request, Response } from "express";
 import Card from "../models/card.js";
 
 
-type CardDocument = InstanceType<typeof Card>
-
-
-
-
 //GET
 export const getCards = async (req:Request, res:Response) =>{
   const cards = await Card.find({});
